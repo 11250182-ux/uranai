@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今日の運勢占い</title>
+    <!-- Google AdSense スクリプト -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1619083744639789"
+     crossorigin="anonymous"></script>
+    <!-- Tailwind CSSをCDNから読み込み -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fontsから日本語フォントを読み込み -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* M PLUS Rounded 1cフォントを適用 */
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+        }
+        /* 結果表示のアニメーション */
+        #result-card.fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-100 via-indigo-200 to-pink-200 min-h-screen flex items-center justify-center p-4">
+
+    <!-- 占いアプリのメインコンテナ -->
+    <main class="bg-white/70 backdrop-blur-sm p-8 rounded-2xl shadow-lg max-w-md w-full text-center">
+        
+        <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800 mb-2">今日の運勢占い</h1>
+        <p class="text-gray-600 mb-6">あなたの今日の運勢を占ってみましょう！</p>
+
+        <!-- 占いボタン -->
+        <button id="draw-button" class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-bold py-3 px-6 rounded-full shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-purple-300">
+            <span class="text-lg">🔮 運勢を占う 🔮</span>
+        </button>
+
+        <!-- 占い結果表示エリア -->
+        <div id="result-area" class="mt-8">
+            <!-- JavaScriptによってここに結果が挿入されます -->
+        </div>
+
+        <!-- 広告エリア -->
+        <div class="mt-8 border-t-2 border-purple-200 pt-6">
+            <p class="text-xs text-gray-500 mb-2">スポンサーリンク</p>
+            <!-- Google AdSense 広告ユニット -->
+            <!-- 注: data-ad-slotにはご自身の広告ユニットIDを入力してください -->
+            <ins class="adsbygoogle"
+                 style="display:block; min-height:90px;"
+                 data-ad-client="ca-pub-1619083744639789"
+                 data-ad-slot="1234567890" 
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+            <script>
+                 (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+        </div>
+
+    </main>
+
+    <script>
+        // --- データ定義 ---
+        // 占いの結果のリスト
+        const fortunes = [
+            {
+                rank: "大吉",
+                rankColor: "text-red-500",
+                color: "金色",
+                colorHex: "#FFD700",
+                item: "キラキラしたもの",
+                advice: "最高の運気です！自信を持って行動すれば、すべてがうまくいきます。新しい挑戦に最適な日です。"
+            },
+            {
+                rank: "中吉",
+                rankColor: "text-orange-500",
+                color: "オレンジ色",
+                colorHex: "#FFA500",
+                item: "柑橘系のフルーツ",
+                advice: "順調な一日。周りの人への感謝を忘れずに。小さな親切が幸運を呼び込みます。"
+            },
+            {
+                rank: "小吉",
+                rankColor: "text-yellow-500",
+                color: "黄色",
+                colorHex: "#FFFF00",
+                item: "お気に入りの本",
+                advice: "ささやかな幸せがありそう。焦らず、自分のペースを大切に過ごしましょう。読書でリフレッシュ。"
+            },
+            {
+                rank: "吉",
+                rankColor: "text-green-500",
+                color: "緑色",
+                colorHex: "#008000",
+                item: "観葉植物",
+                advice: "平穏な一日。計画通りに物事が進みそうです。自然に触れるとさらに運気がアップします。"
+            },
+
+            {
+                rank: "末吉",
+                rankColor: "text-blue-500",
+                color: "水色",
+                colorHex: "#87CEEB",
+                item: "ガラスのコップ",
+                advice: "努力が実を結ぶ兆し。最後まで諦めずに頑張りましょう。水分補給を忘れずに。"
+            },
+            {
+                rank: "凶",
+                rankColor: "text-gray-600",
+                color: "灰色",
+                colorHex: "#808080",
+                item: "温かい飲み物",
+                advice: "少し注意が必要な日。慎重に行動し、大きな決断は避けましょう。リラックスして過ごすのが吉。"
+            },
+            {
+                rank: "大凶",
+                rankColor: "text-black",
+                color: "黒色",
+                colorHex: "#000000",
+                item: "お守り",
+                advice: "今日は嵐が来るかも。無理はせず、静かに過ごすのが一番です。明日に備えて力を蓄えましょう。"
+            }
+        ];
+
+        // --- DOM要素の取得 ---
+        const drawButton = document.getElementById('draw-button');
+        const resultArea = document.getElementById('result-area');
+
+        // --- イベントリスナーの設定 ---
+        drawButton.addEventListener('click', () => {
+            // ボタンを一時的に無効化して連打を防ぐ
+            drawButton.disabled = true;
+            drawButton.classList.add('opacity-50', 'cursor-not-allowed');
+
+            // 結果表示エリアをクリア
+            resultArea.innerHTML = '';
+            
+            // ローディングアニメーション（仮）
+            const loadingText = document.createElement('p');
+            loadingText.textContent = '占っています...';
+            loadingText.className = 'text-lg text-gray-700 animate-pulse';
+            resultArea.appendChild(loadingText);
+            
+            // 1.5秒後に結果を表示する
+            setTimeout(() => {
+                // ローディングを削除
+                resultArea.innerHTML = '';
+                
+                // --- 占いロジック ---
+                // 0からfortunes配列の長さ-1までのランダムな整数を生成
+                const randomIndex = Math.floor(Math.random() * fortunes.length);
+                // ランダムに選ばれた運勢を取得
+                const chosenFortune = fortunes[randomIndex];
+
+                // --- 結果の表示 ---
+                // 結果表示用のカードを作成
+                const resultCard = document.createElement('div');
+                resultCard.id = 'result-card'; // アニメーション用のID
+                resultCard.className = 'p-6 bg-white/80 rounded-lg border-2 border-purple-200 opacity-0'; // 初期状態は非表示
+
+                resultCard.innerHTML = `
+                    <h2 class="text-5xl md:text-6xl font-extrabold ${chosenFortune.rankColor}">${chosenFortune.rank}</h2>
+                    <div class="mt-4 space-y-2 text-left">
+                        <p class="text-lg text-gray-800"><span class="font-bold">ラッキーカラー:</span> 
+                            <span class="inline-block w-4 h-4 rounded-full align-middle mr-2" style="background-color: ${chosenFortune.colorHex}; border: 1px solid #ccc;"></span>
+                            ${chosenFortune.color}
+                        </p>
+                        <p class="text-lg text-gray-800"><span class="font-bold">ラッキーアイテム:</span> ${chosenFortune.item}</p>
+                    </div>
+                    <p class="mt-4 text-gray-700 bg-purple-50 p-3 rounded-md">${chosenFortune.advice}</p>
+                `;
+                
+                // 結果エリアにカードを追加
+                resultArea.appendChild(resultCard);
+                // フェードインアニメーションクラスを追加
+                resultCard.classList.add('fade-in');
+
+                // ボタンを再度有効化
+                drawButton.disabled = false;
+                drawButton.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            }, 1500); // 1.5秒の遅延
+        });
+    </script>
+</body>
+</html>
+
